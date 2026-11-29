@@ -14,6 +14,7 @@
   var visitOnly = !!(me && me.hasAttribute('data-visit-only'));
 
   sendVisit();
+  initPalette();
   if (visitOnly) return;
 
   var root = document.documentElement;
@@ -130,6 +131,192 @@
   function whenBody(fn) {
     if (document.body) fn();
     else document.addEventListener('DOMContentLoaded', fn, { once: true });
+  }
+
+  /* ---------- 全站命令面板（Ctrl / Cmd + K） ---------- */
+  var SITE_LIST = [
+    { label: '主页', hint: '站点总入口', url: 'https://polytrack114514.github.io/' },
+    { label: '云盘 1', hint: 'storage · 文件浏览与上传', url: 'https://polytrack114514.github.io/storage/' },
+    { label: '云盘 2', hint: 'cloud2 · 大文件分片上传', url: 'https://polytrack114514.github.io/cloud2/' },
+    { label: '图床', hint: 'img · 图片上传与外链', url: 'https://polytrack114514.github.io/img/' },
+    { label: '阅读器', hint: 'reader · 在线阅读文件', url: 'https://polytrack114514.github.io/reader/' },
+    { label: '验证器', hint: 'totp · 动态验证码', url: 'https://polytrack114514.github.io/totp/' },
+    { label: '状态页', hint: 'status · 服务可用性', url: 'https://polytrack114514.github.io/storage/status.html' }
+  ];
+
+  function initPalette() {
+    if (window.__sgPaletteReady) return;
+    window.__sgPaletteReady = true;
+
+    var css = document.createElement('style');
+    css.textContent = [
+      '#sg-cmd-mask{position:fixed;inset:0;z-index:2147482000;display:flex;align-items:flex-start;justify-content:center;',
+      'padding:12vh 16px 16px;background:rgba(6,9,16,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);',
+      'font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}',
+      '#sg-cmd-mask[hidden]{display:none!important}',
+      '#sg-cmd{width:100%;max-width:560px;background:#161a22;border:1px solid #2a303c;border-radius:14px;overflow:hidden;',
+      'color:#e8eaef;box-shadow:0 30px 80px -20px rgba(0,0,0,.8)}',
+      '#sg-cmd .bar{display:flex;align-items:center;gap:9px;padding:13px 14px;border-bottom:1px solid #2a303c}',
+      '#sg-cmd .bar svg{width:16px;height:16px;stroke:#8b93a3;fill:none;stroke-width:1.8;stroke-linecap:round;flex:none}',
+      '#sg-cmd input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:inherit;font:inherit;font-size:14px}',
+      '#sg-cmd input::placeholder{color:#8b93a3}',
+      '#sg-cmd kbd{flex:none;font:11px ui-monospace,Menlo,Consolas,monospace;color:#8b93a3;border:1px solid #2a303c;border-radius:5px;padding:2px 6px}',
+      '#sg-cmd-list{max-height:52vh;overflow:auto;padding:6px}',
+      '.sg-cmd-item{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;text-align:left;',
+      'background:transparent;border:0;border-radius:9px;padding:10px 12px;color:#e8eaef;font:inherit;font-size:13px;cursor:pointer}',
+      '.sg-cmd-item .h{color:#8b93a3;font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:55%}',
+      '.sg-cmd-item.on{background:#1d222c}',
+      '.sg-cmd-item.on .h{color:#c9cfdb}',
+      '#sg-cmd .empty{padding:20px;text-align:center;color:#8b93a3;font-size:12.5px}',
+      '#sg-cmd .foot{padding:8px 14px;border-top:1px solid #2a303c;color:#8b93a3;font-size:11px}',
+      'html[data-theme="light"] #sg-cmd{background:#fff;border-color:#dfe3ec;color:#1b2030}',
+      'html[data-theme="light"] #sg-cmd .bar,html[data-theme="light"] #sg-cmd .foot{border-color:#e6eaf2}',
+      'html[data-theme="light"] #sg-cmd input::placeholder,html[data-theme="light"] .sg-cmd-item .h{color:#66708a}',
+      'html[data-theme="light"] .sg-cmd-item{color:#1b2030}',
+      'html[data-theme="light"] .sg-cmd-item.on{background:#f1f3f9}',
+      '@media(max-width:560px){#sg-cmd-mask{padding:8vh 10px 10px}#sg-cmd-list{max-height:60vh}}'
+    ].join('');
+    (document.head || document.documentElement).appendChild(css);
+
+    var mask = document.createElement('div');
+    mask.id = 'sg-cmd-mask';
+    mask.hidden = true;
+    mask.innerHTML =
+      '<div id="sg-cmd" role="dialog" aria-modal="true" aria-label="命令面板">' +
+        '<div class="bar">' +
+          '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>' +
+          '<input id="sg-cmd-input" type="text" placeholder="搜索页面或操作…" autocomplete="off" spellcheck="false" />' +
+          '<kbd>Esc</kbd>' +
+        '</div>' +
+        '<div id="sg-cmd-list"></div>' +
+        '<div class="foot">↑ ↓ 选择 · Enter 打开 · Ctrl / Cmd + K 随时呼出</div>' +
+      '</div>';
+
+    var input, listEl, items = [], active = 0;
+
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    function build() {
+      var cur = location.href.split(/[?#]/)[0];
+      var list = SITE_LIST.map(function (s) {
+        return {
+          label: s.label,
+          hint: (cur === s.url || cur === s.url.replace(/\/$/, '')) ? '当前页面' : s.hint,
+          run: function () { location.href = s.url; }
+        };
+      });
+      list.push({
+        label: '切换主题', hint: '亮色 / 暗色',
+        run: function () {
+          var b = document.querySelector('#themeBtn, #btnTheme');
+          if (b) b.click();
+        }
+      });
+      list.push({
+        label: '复制当前链接', hint: location.href,
+        run: function () {
+          var url = location.href;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url).catch(function () {});
+          }
+        }
+      });
+      list.push({
+        label: '回到顶部', hint: '滚动到页面顶部',
+        run: function () { window.scrollTo({ top: 0, behavior: 'smooth' }); }
+      });
+      if (site !== 'totp') {
+        var fi = document.querySelector('#fileInput, #uploadInput');
+        if (fi) {
+          list.push({
+            label: '上传文件', hint: '直接打开文件选择器',
+            run: function () { fi.click(); }
+          });
+        }
+      }
+      var extra = window.SG_COMMANDS;
+      if (Array.isArray(extra)) {
+        extra.forEach(function (c) {
+          if (c && c.label && typeof c.run === 'function') list.push(c);
+        });
+      }
+      return list;
+    }
+
+    function draw() {
+      var q = input.value.trim().toLowerCase();
+      var shown = items.filter(function (c) {
+        return !q || (c.label + ' ' + (c.hint || '')).toLowerCase().indexOf(q) >= 0;
+      });
+      if (active >= shown.length) active = Math.max(0, shown.length - 1);
+      if (!shown.length) {
+        listEl.__shown = [];
+        listEl.innerHTML = '<div class="empty">没有匹配的页面或操作</div>';
+        return;
+      }
+      listEl.innerHTML = shown.map(function (c, i) {
+        return '<button type="button" class="sg-cmd-item' + (i === active ? ' on' : '') + '" data-i="' + i + '">' +
+          '<span>' + esc(c.label) + '</span><span class="h">' + esc(c.hint || '') + '</span></button>';
+      }).join('');
+      var on = listEl.querySelector('.sg-cmd-item.on');
+      if (on) on.scrollIntoView({ block: 'nearest' });
+      listEl.__shown = shown;
+    }
+
+    function open() {
+      if (!input) return;
+      if (document.documentElement.classList.contains('sg-closed')) return;
+      mask.hidden = false;
+      input.value = '';
+      active = 0;
+      items = build();
+      draw();
+      input.focus();
+    }
+
+    function close() {
+      mask.hidden = true;
+    }
+
+    function runAt(i) {
+      var shown = listEl.__shown || [];
+      var c = shown[i];
+      if (!c) return;
+      close();
+      try { c.run(); } catch (e) {}
+    }
+
+    mask.addEventListener('click', function (e) {
+      if (e.target === mask) { close(); return; }
+      var b = e.target.closest('.sg-cmd-item');
+      if (b) runAt(parseInt(b.getAttribute('data-i'), 10));
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) {
+        e.preventDefault();
+        if (mask.hidden) open(); else close();
+        return;
+      }
+      if (mask.hidden) return;
+      if (e.key === 'Escape') { e.preventDefault(); close(); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); active += 1; if (active >= (listEl.__shown || []).length) active = 0; draw(); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); active -= 1; if (active < 0) active = Math.max(0, (listEl.__shown || []).length - 1); draw(); }
+      else if (e.key === 'Enter') { e.preventDefault(); runAt(active); }
+    });
+
+    whenBody(function () {
+      document.body.appendChild(mask);
+      input = mask.querySelector('#sg-cmd-input');
+      listEl = mask.querySelector('#sg-cmd-list');
+      input.addEventListener('input', function () { active = 0; draw(); });
+    });
+
+    window.SG_paletteOpen = open;
   }
 
   function release() {
