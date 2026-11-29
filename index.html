@@ -459,9 +459,10 @@
 
     <div id="adminLogin">
       <div class="admin-loginrow">
-        <input type="password" id="adminPass" autocomplete="current-password" placeholder="管理员密码" />
+        <input type="password" id="adminPass" autocomplete="one-time-code" inputmode="numeric" maxlength="10" placeholder="管理员密码或 6 位动态验证码" />
         <button class="btn" id="adminUnlock" type="button">解锁</button>
       </div>
+      <div class="admin-msg">验证码每 30 秒更新一次，登录后 10 分钟内有效。</div>
       <div class="admin-msg" id="adminMsg"></div>
     </div>
 
@@ -518,7 +519,8 @@
     { key: 'reader', name: '阅读器', url: 'https://polytrack114514.github.io/reader/' },
     { key: 'totp', name: '验证器', url: 'https://polytrack114514.github.io/totp/' }
   ];
-  var adminPass = '';
+  var adminToken = '';
+  var adminExp = 0;
   var adminMask = document.getElementById('adminMask');
   var adminLogin = document.getElementById('adminLogin');
   var adminPanel = document.getElementById('adminPanel');
@@ -591,10 +593,23 @@
     return CITY_ZH[name] || name;
   }
 
+  function adminSessionOk() {
+    return !!adminToken && Date.now() < adminExp - 10000;
+  }
+
+  function authExpired() {
+    adminToken = '';
+    adminExp = 0;
+    adminLogin.hidden = false;
+    adminPanel.hidden = true;
+    adminMsg.textContent = '登录已过期，请重新输入 6 位验证码';
+    adminMsg.className = 'admin-msg err';
+  }
+
   function openAdmin() {
     adminMask.hidden = false;
     document.body.classList.add('admin-lock');
-    if (adminPass) {
+    if (adminSessionOk()) {
       showAdminPanel();
       loadAdminConfig();
       loadStats();
@@ -617,13 +632,13 @@
   function showAdminPanel() {
     adminLogin.hidden = true;
     adminPanel.hidden = false;
-    document.getElementById('adminSub').textContent = '已解锁，修改后点「保存设置」';
+    document.getElementById('adminSub').textContent = '已解锁，10 分钟内有效；修改后点「保存设置」';
   }
 
   function unlockAdmin() {
     var p = document.getElementById('adminPass').value.trim();
     if (!p) {
-      adminMsg.textContent = '请输入管理员密码';
+      adminMsg.textContent = '请输入管理员密码或 6 位验证码';
       adminMsg.className = 'admin-msg err';
       return;
     }
@@ -635,8 +650,13 @@
       headers: { 'X-Admin-Password': p },
       cache: 'no-store'
     }).then(function (r) {
-      if (!r.ok) throw new Error(r.status === 403 ? '密码错误' : '验证失败 HTTP ' + r.status);
-      adminPass = p;
+      return r.json().then(function (j) {
+        if (!r.ok) throw new Error(j.error || (r.status === 403 ? '验证码错误' : '验证失败 HTTP ' + r.status));
+        return j;
+      });
+    }).then(function (j) {
+      adminToken = j.token || '';
+      adminExp = j.exp || 0;
       showAdminPanel();
       loadAdminConfig();
       loadStats();
@@ -729,12 +749,18 @@
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'X-Admin-Password': adminPass
+        'X-Admin-Token': adminToken
       },
       body: JSON.stringify({ sites: sites })
     }).then(function (r) {
       return r.json().then(function (j) {
-        if (!r.ok) throw new Error(j.error || ('HTTP ' + r.status));
+        if (!r.ok) {
+          if (r.status === 403) {
+            authExpired();
+            throw new Error('登录已过期，请重新输入验证码');
+          }
+          throw new Error(j.error || ('HTTP ' + r.status));
+        }
         return j;
       });
     }).then(function () {
@@ -888,17 +914,21 @@
   }
 
   function loadStats() {
-    if (!adminPass) return;
+    if (!adminSessionOk()) return;
     statsBody.replaceChildren();
     var loading = document.createElement('div');
     loading.className = 'stats-empty';
     loading.textContent = '加载中…';
     statsBody.appendChild(loading);
     fetch(STATS_API + '/stats', {
-      headers: { 'X-Admin-Password': adminPass },
+      headers: { 'X-Admin-Token': adminToken },
       cache: 'no-store'
     }).then(function (r) {
-      if (!r.ok) throw new Error(r.status === 403 ? '密码错误' : 'HTTP ' + r.status);
+      if (r.status === 403) {
+        authExpired();
+        throw new Error('登录已过期，请重新输入验证码');
+      }
+      if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.json();
     }).then(renderStats).catch(function (e) {
       statsBody.replaceChildren();
