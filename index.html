@@ -454,7 +454,7 @@
     <div id="adminPanel" hidden>
       <div class="stats">
         <div class="stats-head">
-          <div class="stats-title">访问统计<span class="stats-sub">自己统计 · 不存 IP · 位置到省/州</span></div>
+          <div class="stats-title">访问统计<span class="stats-sub">自己统计 · 不存 IP · 城市为估算</span></div>
           <button class="btn sm ghost" id="statsRefresh" type="button">刷新</button>
         </div>
         <div class="stats-body" id="statsBody"><div class="stats-empty">加载中…</div></div>
@@ -555,6 +555,24 @@
   function regionZh(name) {
     if (!name) return '未知';
     return REGION_ZH[name] || name;
+  }
+
+  var CITY_ZH = {
+    'Guangzhou': '广州', 'Shenzhen': '深圳', 'Zhanjiang': '湛江', 'Dongguan': '东莞',
+    'Foshan': '佛山', 'Zhuhai': '珠海', 'Zhongshan': '中山', 'Huizhou': '惠州',
+    'Shantou': '汕头', 'Jiangmen': '江门', 'Zhaoqing': '肇庆', 'Beijing': '北京',
+    'Shanghai': '上海', 'Tianjin': '天津', 'Chongqing': '重庆', 'Chengdu': '成都',
+    'Hangzhou': '杭州', 'Nanjing': '南京', 'Suzhou': '苏州', 'Wuhan': '武汉',
+    "Xi'an": '西安', 'Changsha': '长沙', 'Zhengzhou': '郑州', 'Qingdao': '青岛',
+    'Jinan': '济南', 'Shenyang': '沈阳', 'Dalian': '大连', 'Harbin': '哈尔滨',
+    'Changchun': '长春', 'Kunming': '昆明', 'Guiyang': '贵阳', 'Nanning': '南宁',
+    'Fuzhou': '福州', 'Xiamen': '厦门', 'Ningbo': '宁波', 'Wenzhou': '温州',
+    'Hefei': '合肥', 'Nanchang': '南昌', 'Taiyuan': '太原', 'Shijiazhuang': '石家庄',
+    'Urumqi': '乌鲁木齐', 'Lanzhou': '兰州', 'Haikou': '海口', 'Sanya': '三亚'
+  };
+  function cityZh(name) {
+    if (!name) return '未知';
+    return CITY_ZH[name] || name;
   }
 
   function openAdmin() {
@@ -841,9 +859,13 @@
     }), 8));
     statsBody.appendChild(geo);
 
+    statsBody.appendChild(barList('城市（第三方 IP 估算）', (d.cities || []).map(function (x) {
+      return { label: cityZh(x.city) + (x.country ? ' · ' + regionName(x.country) : ''), views: x.views };
+    }), 8));
+
     var geoNote = document.createElement('div');
     geoNote.className = 'stats-note';
-    geoNote.textContent = '城市级定位依赖 IP，VPN、移动网络或运营商出口会造成偏差，因此统计展示到省/州。';
+    geoNote.textContent = '城市来自第三方 IP 定位（ip-api / ipwho），比单一来源更接近实际，但仍受 VPN、移动网络或运营商出口影响；访问 IP 只用于即时查询，不保存。';
     statsBody.appendChild(geoNote);
 
     statsBody.appendChild(barList('最近 7 天', dayItems, 7));
