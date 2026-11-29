@@ -10,6 +10,12 @@
   if (!site) return;
 
   var API = 'https://file-cloud-2.pages.dev';
+  var VISIT_API = 'https://site-visits-c5d.pages.dev';
+  var visitOnly = !!(me && me.hasAttribute('data-visit-only'));
+
+  sendVisit();
+  if (visitOnly) return;
+
   var root = document.documentElement;
   root.classList.add('sg-pending');
 
@@ -51,6 +57,18 @@
     'html[data-theme="light"] #sg-closed a{background:#fff;border-color:#c7cedb;color:#1b2030}'
   ].join('');
   (document.head || root).appendChild(css);
+
+  function sendVisit() {
+    try {
+      fetch(VISIT_API + '/visit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+        body: JSON.stringify({ site: site, path: location.pathname }),
+        keepalive: true,
+        credentials: 'omit'
+      }).catch(function () {});
+    } catch (e) {}
+  }
 
   function whenBody(fn) {
     if (document.body) fn();
