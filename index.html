@@ -462,7 +462,7 @@
         <input type="password" id="adminPass" autocomplete="one-time-code" inputmode="numeric" maxlength="10" placeholder="管理员密码或 6 位动态验证码" />
         <button class="btn" id="adminUnlock" type="button">解锁</button>
       </div>
-      <div class="admin-msg">验证码每 30 秒更新一次，登录后 10 分钟内有效。</div>
+      <div class="admin-msg">验证码每 30 秒更新一次，登录后 10 分钟内有效；同一 IP 10 分钟最多尝试 20 次。</div>
       <div class="admin-msg" id="adminMsg"></div>
     </div>
 
@@ -646,7 +646,7 @@
     btn.disabled = true;
     adminMsg.textContent = '验证中…';
     adminMsg.className = 'admin-msg';
-    fetch(ADMIN_API + '/admin/verify', {
+    fetch(STATS_API + '/admin/verify', {
       headers: { 'X-Admin-Password': p },
       cache: 'no-store'
     }).then(function (r) {
