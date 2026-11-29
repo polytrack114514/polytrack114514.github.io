@@ -155,6 +155,34 @@
   .statusbar b { color: var(--text); font-weight: 600; }
   .statusbar .go { margin-left: auto; color: var(--accent); }
 
+  /* 使用帮助 */
+  .help {
+    margin-top: 22px; padding: 22px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    scroll-margin-top: 20px;
+  }
+  .help-head h2 { font-size: 18px; font-weight: 650; margin: 0 0 4px; }
+  .help-head p { color: var(--muted); font-size: 12.5px; margin: 0 0 14px; }
+  .help-table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+  .help-table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 12.5px; }
+  .help-table th, .help-table td {
+    text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top;
+  }
+  .help-table th { background: var(--surface-2); color: var(--muted); font-weight: 600; white-space: nowrap; }
+  .help-table tr:last-child td { border-bottom: 0; }
+  .help-table td:first-child { font-weight: 620; white-space: nowrap; }
+  .faq { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+  .faq details { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 0 12px; }
+  .faq summary {
+    cursor: pointer; padding: 10px 0; font-size: 13px; font-weight: 600;
+    list-style: none; display: flex; align-items: center; gap: 8px;
+  }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary:before { content: '+'; width: 12px; color: var(--muted); font-weight: 500; }
+  .faq details[open] summary:before { content: '−'; }
+  .faq p { color: var(--muted); font-size: 12.5px; line-height: 1.8; margin: 0 0 11px; }
+  .faq p code { background: var(--surface); border: 1px solid var(--border); border-radius: 5px; padding: 1px 5px; font-size: 11.5px; }
+
   .foot {
     margin-top: 34px; padding-top: 16px; border-top: 1px solid var(--border);
     text-align: center; font-size: 12px; line-height: 1.9; color: var(--muted);
@@ -219,6 +247,7 @@
     .site { padding: 17px; }
   }
 </style>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"e85a085a928e4bc18fa59893c0151dbc"}'></script>
 </head>
 <body>
 <div class="wrap">
@@ -233,6 +262,7 @@
       </div>
     </div>
     <div class="head-right">
+      <a class="chip-link" href="#help">使用帮助</a>
       <button class="chip-link" id="adminBtn" type="button">管理员设置</button>
       <a class="chip-link" href="https://polytrack114514.github.io/storage/status.html"><span class="dot"></span>站点状态</a>
       <button class="btn icon" id="themeBtn" type="button" title="切换主题" aria-label="切换主题">
@@ -307,6 +337,56 @@
     <span class="go">查看 →</span>
   </a>
 
+  <section class="help" id="help">
+    <div class="help-head">
+      <h2>使用帮助</h2>
+      <p>不知道用哪个站点？先看下面的区别和适用场景。</p>
+    </div>
+
+    <div class="help-table-wrap">
+      <table class="help-table">
+        <thead>
+          <tr><th>站点</th><th>适合</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>云盘1</td><td>日常文件</td><td>拖拽上传、文件夹管理、预览和回收站，适合几十 MB 以内的文件。</td></tr>
+          <tr><td>云盘2</td><td>大文件</td><td>分片上传，单文件 100MB 以上到数 GB，失败只需重传失败分片。</td></tr>
+          <tr><td>图床</td><td>图片外链</td><td>上传图片后复制直链、Markdown 或 HTML，适合博客、论坛配图。</td></tr>
+          <tr><td>阅读器</td><td>在线查看</td><td>读取仓库文件或链接里的 Markdown、代码、PDF、图片和音视频。</td></tr>
+          <tr><td>站点状态</td><td>健康检查</td><td>查看各后端、页面可用性和存储用量。</td></tr>
+          <tr><td>主页面</td><td>统一入口</td><td>跳转各站点；管理员可在这里设置公告和关闭访问。</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="faq">
+      <details>
+        <summary>云盘1 和云盘2 怎么选？</summary>
+        <p>几十 MB 的日常文件、文件夹和图片预览用云盘1；100MB 以上、几个 GB 的大文件用云盘2。云盘2 会把文件切片上传，网络中断后只需重传失败的分片。</p>
+      </details>
+      <details>
+        <summary>阅读器能打开本地文件吗？</summary>
+        <p>现在只支持「阅读器仓库」里的文件和粘贴链接打开的文件，不再读取本地文件。本地文件可以先上传到云盘2 或阅读器仓库，再打开。</p>
+      </details>
+      <details>
+        <summary>上传需要登录 GitHub 吗？</summary>
+        <p>不需要登录 GitHub，但云盘1、云盘2 和图床上传时需要口令。口令请向站点所有者获取，不要在公开页面传播。</p>
+      </details>
+      <details>
+        <summary>文件会不会被别人看到？</summary>
+        <p>文件保存在公开仓库中，知道链接的人可以访问。请不要上传隐私、账号密码等敏感内容。</p>
+      </details>
+      <details>
+        <summary>公告和「关闭访问」是什么？</summary>
+        <p>管理员在主页的「管理员设置」里可以给单个站点设置公告，访客打开对应网页时会看到公告弹窗；也可以临时关闭某个站点，关闭后只显示不可访问提示。</p>
+      </details>
+      <details>
+        <summary>访问量在哪里看？</summary>
+        <p>站点已接入 Cloudflare Web Analytics。管理员可以在 Cloudflare 后台的 Web Analytics 里查看访问量，数据通常有几分钟延迟。</p>
+      </details>
+    </div>
+  </section>
+
   <footer class="foot">
     <div>创作者：Shen Xiong</div>
     <div>联系作者邮箱：<a href="mailto:polytrack1@outlook.com">polytrack1@outlook.com</a> · 作者B站号：<a href="https://space.bilibili.com/3493133302106318/upload/video" target="_blank" rel="noopener">https://space.bilibili.com/3493133302106318/upload/video</a></div>
@@ -341,6 +421,7 @@
         <span class="admin-msg" id="adminSaveMsg"></span>
       </div>
       <div class="admin-note">公告会在对应网页加载时弹出，点击「我知道了」关闭；勾选「关闭访问」后，该网页只显示不可访问提示。</div>
+      <div class="admin-note">访问统计：<a href="https://dash.cloudflare.com/9dcaefe1b715e12db4ba2bf6dae02849/web-analytics" target="_blank" rel="noopener" style="color:var(--accent)">在 Cloudflare Web Analytics 查看</a>（数据有几分钟延迟）。</div>
     </div>
   </div>
 </div>
