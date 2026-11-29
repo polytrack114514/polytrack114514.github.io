@@ -453,7 +453,7 @@
     <div id="adminPanel" hidden>
       <div class="stats">
         <div class="stats-head">
-          <div class="stats-title">访问统计<span class="stats-sub">自己统计，不含爬虫</span></div>
+          <div class="stats-title">访问统计<span class="stats-sub">自己统计 · 不存 IP · 不含爬虫</span></div>
           <button class="btn sm ghost" id="statsRefresh" type="button">刷新</button>
         </div>
         <div class="stats-body" id="statsBody"><div class="stats-empty">加载中…</div></div>
@@ -525,6 +525,18 @@
       if (STAT_SITES[i].key === key) return STAT_SITES[i].name;
     }
     return key;
+  }
+
+  var regionNames = null;
+  function regionName(code) {
+    if (!code) return '未知';
+    try {
+      if (!regionNames && window.Intl && Intl.DisplayNames) {
+        regionNames = new Intl.DisplayNames(['zh-CN'], { type: 'region' });
+      }
+      if (regionNames) return regionNames.of(code) || code;
+    } catch (e) {}
+    return code;
   }
 
   function openAdmin() {
@@ -800,6 +812,16 @@
       return { label: statSiteName(x.site) + ' · ' + x.path, views: x.views };
     }), 8));
     statsBody.appendChild(cols);
+
+    var geo = document.createElement('div');
+    geo.className = 'stat-cols';
+    geo.appendChild(barList('国家 / 地区', (d.countries || []).map(function (x) {
+      return { label: regionName(x.country), views: x.views };
+    }), 8));
+    geo.appendChild(barList('城市', (d.cities || []).map(function (x) {
+      return { label: x.city + (x.country ? ' · ' + regionName(x.country) : ''), views: x.views };
+    }), 8));
+    statsBody.appendChild(geo);
 
     statsBody.appendChild(barList('最近 7 天', dayItems, 7));
   }
