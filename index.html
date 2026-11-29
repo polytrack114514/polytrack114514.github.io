@@ -83,6 +83,8 @@
   .btn:hover { border-color: var(--accent); background: #202634; }
   .btn:active { transform: scale(.975); }
   .btn.icon { width: 36px; height: 36px; padding: 0; }
+  .btn.sm { padding: 5px 11px; font-size: 12px; border-radius: 8px; }
+  .btn.ghost { background: transparent; border-color: var(--border); }
 
   .chip-link {
     display: inline-flex; align-items: center; gap: 7px;
@@ -240,6 +242,40 @@
   .admin-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
   .admin-note { color: var(--muted); font-size: 11.5px; line-height: 1.7; margin-top: 10px; }
 
+  /* 访问统计 */
+  .stats { border: 1px solid var(--border); border-radius: 12px; padding: 14px; background: var(--surface-2); margin-bottom: 16px; }
+  .stats-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .stats-title { font-size: 13.5px; font-weight: 620; }
+  .stats-sub { color: var(--muted); font-size: 11px; font-weight: 400; margin-left: 8px; }
+  .stats-body { display: flex; flex-direction: column; gap: 12px; }
+  .stat-summary { display: flex; gap: 8px; flex-wrap: wrap; }
+  .stat-num { flex: 1; min-width: 96px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; }
+  .stat-num b { display: block; font-size: 21px; line-height: 1.25; font-weight: 650; }
+  .stat-num span { color: var(--muted); font-size: 11px; }
+  .stat-sites { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; }
+  .stat-site {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 6px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 9px;
+    padding: 8px 10px; font-size: 12px;
+  }
+  .stat-site b { font-size: 14px; font-weight: 620; }
+  .stat-site small { color: var(--muted); font-size: 10.5px; }
+  .stat-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .stat-col { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; min-width: 0; }
+  .stat-col-title { color: var(--muted); font-size: 11px; letter-spacing: .06em; margin-bottom: 8px; }
+  .stat-row { margin-bottom: 7px; }
+  .stat-row:last-child { margin-bottom: 0; }
+  .stat-row-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 11.5px; margin-bottom: 3px; }
+  .stat-row-top span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .stat-row-top b { flex: none; font-weight: 500; color: var(--muted); }
+  .stat-bar { height: 5px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
+  .stat-bar i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--accent), #7b5cff); }
+  .stats-empty { color: var(--muted); font-size: 12px; text-align: center; padding: 16px 0; line-height: 1.7; }
+
+  @media (max-width: 560px) {
+    .stat-cols { grid-template-columns: 1fr; }
+  }
+
   @media (max-width: 720px) {
     .wrap { padding: 22px 14px 44px; }
     .sites { grid-template-columns: minmax(0, 1fr); }
@@ -248,6 +284,7 @@
   }
 </style>
 <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"e85a085a928e4bc18fa59893c0151dbc"}'></script>
+<script defer src="https://polytrack114514.github.io/site-guard.js" data-site="home" data-visit-only></script>
 </head>
 <body>
 <div class="wrap">
@@ -414,6 +451,14 @@
     </div>
 
     <div id="adminPanel" hidden>
+      <div class="stats">
+        <div class="stats-head">
+          <div class="stats-title">访问统计<span class="stats-sub">自己统计，不含爬虫</span></div>
+          <button class="btn sm ghost" id="statsRefresh" type="button">刷新</button>
+        </div>
+        <div class="stats-body" id="statsBody"><div class="stats-empty">加载中…</div></div>
+      </div>
+
       <div class="admin-list" id="adminSites"></div>
       <div class="admin-actions">
         <button class="btn" id="adminSave" type="button">保存设置</button>
@@ -464,6 +509,23 @@
   var adminSitesBox = document.getElementById('adminSites');
   var adminMsg = document.getElementById('adminMsg');
   var adminSaveMsg = document.getElementById('adminSaveMsg');
+  var STATS_API = 'https://site-visits-c5d.pages.dev';
+  var STAT_SITES = [
+    { key: 'home', name: '主页' },
+    { key: 'storage', name: '云盘1' },
+    { key: 'cloud2', name: '云盘2' },
+    { key: 'img', name: '图床' },
+    { key: 'reader', name: '阅读器' },
+    { key: 'status', name: '状态页' }
+  ];
+  var statsBody = document.getElementById('statsBody');
+
+  function statSiteName(key) {
+    for (var i = 0; i < STAT_SITES.length; i++) {
+      if (STAT_SITES[i].key === key) return STAT_SITES[i].name;
+    }
+    return key;
+  }
 
   function openAdmin() {
     adminMask.hidden = false;
@@ -471,6 +533,7 @@
     if (adminPass) {
       showAdminPanel();
       loadAdminConfig();
+      loadStats();
       return;
     }
     adminLogin.hidden = false;
@@ -512,6 +575,7 @@
       adminPass = p;
       showAdminPanel();
       loadAdminConfig();
+      loadStats();
     }).catch(function (e) {
       adminMsg.textContent = e.message;
       adminMsg.className = 'admin-msg err';
@@ -620,6 +684,148 @@
     });
   }
 
+  function numBox(value, label) {
+    var box = document.createElement('div');
+    box.className = 'stat-num';
+    var b = document.createElement('b');
+    b.textContent = String(value);
+    var s = document.createElement('span');
+    s.textContent = label;
+    box.appendChild(b);
+    box.appendChild(s);
+    return box;
+  }
+
+  function barList(title, items, limit) {
+    var col = document.createElement('div');
+    col.className = 'stat-col';
+    var t = document.createElement('div');
+    t.className = 'stat-col-title';
+    t.textContent = title;
+    col.appendChild(t);
+    if (!items.length) {
+      var empty = document.createElement('div');
+      empty.className = 'stats-empty';
+      empty.textContent = '暂无数据';
+      col.appendChild(empty);
+      return col;
+    }
+    var max = 1;
+    items.forEach(function (x) { if (x.views > max) max = x.views; });
+    items.slice(0, limit || 8).forEach(function (it) {
+      var row = document.createElement('div');
+      row.className = 'stat-row';
+      var top = document.createElement('div');
+      top.className = 'stat-row-top';
+      var lab = document.createElement('span');
+      lab.textContent = it.label;
+      lab.title = it.label;
+      var val = document.createElement('b');
+      val.textContent = String(it.views);
+      top.appendChild(lab);
+      top.appendChild(val);
+      var bar = document.createElement('div');
+      bar.className = 'stat-bar';
+      var fill = document.createElement('i');
+      fill.style.width = Math.max(3, Math.round((it.views / max) * 100)) + '%';
+      bar.appendChild(fill);
+      row.appendChild(top);
+      row.appendChild(bar);
+      col.appendChild(row);
+    });
+    return col;
+  }
+
+  function renderStats(d) {
+    statsBody.replaceChildren();
+    if (!d || !d.total) {
+      var empty = document.createElement('div');
+      empty.className = 'stats-empty';
+      empty.textContent = '还没有访问数据。页面被访问后会自动记录（不含爬虫）。';
+      statsBody.appendChild(empty);
+      return;
+    }
+
+    var totals = {};
+    var today = {};
+    (d.totals || []).forEach(function (x) { totals[x.site] = x.views; });
+    (d.today || []).forEach(function (x) { today[x.site] = x.views; });
+
+    var dayMap = {};
+    (d.days || []).forEach(function (x) { dayMap[x.day] = x.views; });
+    var shifted = new Date(Date.now() + 8 * 3600 * 1000);
+    var dayItems = [];
+    var week = 0;
+    for (var i = 6; i >= 0; i--) {
+      var dt = new Date(shifted.getTime() - i * 86400000);
+      var key = dt.toISOString().slice(0, 10);
+      var v = dayMap[key] || 0;
+      week += v;
+      dayItems.push({ label: key.slice(5), views: v });
+    }
+
+    var summary = document.createElement('div');
+    summary.className = 'stat-summary';
+    summary.appendChild(numBox(d.total, '总访问'));
+    summary.appendChild(numBox(d.todayTotal || 0, '今日访问'));
+    summary.appendChild(numBox(week, '最近 7 天'));
+    statsBody.appendChild(summary);
+
+    var grid = document.createElement('div');
+    grid.className = 'stat-sites';
+    STAT_SITES.forEach(function (s) {
+      var card = document.createElement('div');
+      card.className = 'stat-site';
+      var left = document.createElement('span');
+      left.textContent = s.name;
+      var right = document.createElement('span');
+      var b = document.createElement('b');
+      b.textContent = String(totals[s.key] || 0);
+      var small = document.createElement('small');
+      small.textContent = ' 今日 ' + (today[s.key] || 0);
+      right.appendChild(b);
+      right.appendChild(small);
+      card.appendChild(left);
+      card.appendChild(right);
+      grid.appendChild(card);
+    });
+    statsBody.appendChild(grid);
+
+    var cols = document.createElement('div');
+    cols.className = 'stat-cols';
+    cols.appendChild(barList('来源', (d.sources || []).map(function (x) {
+      return { label: x.ref, views: x.views };
+    }), 8));
+    cols.appendChild(barList('页面', (d.pages || []).map(function (x) {
+      return { label: statSiteName(x.site) + ' · ' + x.path, views: x.views };
+    }), 8));
+    statsBody.appendChild(cols);
+
+    statsBody.appendChild(barList('最近 7 天', dayItems, 7));
+  }
+
+  function loadStats() {
+    if (!adminPass) return;
+    statsBody.replaceChildren();
+    var loading = document.createElement('div');
+    loading.className = 'stats-empty';
+    loading.textContent = '加载中…';
+    statsBody.appendChild(loading);
+    fetch(STATS_API + '/stats', {
+      headers: { 'X-Admin-Password': adminPass },
+      cache: 'no-store'
+    }).then(function (r) {
+      if (!r.ok) throw new Error(r.status === 403 ? '密码错误' : 'HTTP ' + r.status);
+      return r.json();
+    }).then(renderStats).catch(function (e) {
+      statsBody.replaceChildren();
+      var err = document.createElement('div');
+      err.className = 'stats-empty';
+      err.textContent = '统计读取失败：' + e.message;
+      statsBody.appendChild(err);
+    });
+  }
+
   document.getElementById('adminBtn').addEventListener('click', openAdmin);
   document.getElementById('adminClose').addEventListener('click', closeAdmin);
   document.getElementById('adminUnlock').addEventListener('click', unlockAdmin);
@@ -628,6 +834,7 @@
   });
   document.getElementById('adminSave').addEventListener('click', saveAdminConfig);
   document.getElementById('adminReload').addEventListener('click', loadAdminConfig);
+  document.getElementById('statsRefresh').addEventListener('click', loadStats);
   adminMask.addEventListener('click', function (e) {
     if (e.target === adminMask) closeAdmin();
   });
