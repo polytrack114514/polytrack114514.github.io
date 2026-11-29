@@ -59,15 +59,72 @@
   (document.head || root).appendChild(css);
 
   function sendVisit() {
+    getClientGeo(function (geo) {
+      var payload = { site: site, path: location.pathname };
+      if (geo) payload.geo = geo;
+      try {
+        fetch(VISIT_API + '/visit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+          body: JSON.stringify(payload),
+          keepalive: true,
+          credentials: 'omit'
+        }).catch(function () {});
+      } catch (e) {}
+    });
+  }
+
+  function getClientGeo(cb) {
+    var KEY = 'sg_geo_v1';
     try {
-      fetch(VISIT_API + '/visit', {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-        body: JSON.stringify({ site: site, path: location.pathname }),
-        keepalive: true,
-        credentials: 'omit'
-      }).catch(function () {});
+      var cached = JSON.parse(sessionStorage.getItem(KEY) || 'null');
+      if (cached && cached.city && Date.now() - cached.t < 3600000) {
+        cb({ city: cached.city, region: cached.region, country: cached.country });
+        return;
+      }
     } catch (e) {}
+
+    var done = false;
+    function finish(geo) {
+      if (done) return;
+      done = true;
+      if (geo && geo.city) {
+        try {
+          sessionStorage.setItem(KEY, JSON.stringify({
+            city: geo.city, region: geo.region, country: geo.country, t: Date.now()
+          }));
+        } catch (e) {}
+      }
+      cb(geo || null);
+    }
+
+    var timer = setTimeout(function () { finish(null); }, 2500);
+    try {
+      fetch('https://ipinfo.io/json', { cache: 'no-store' })
+        .then(function (r) {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.json();
+        })
+        .then(function (d) {
+          clearTimeout(timer);
+          if (d && d.city) {
+            finish({
+              city: String(d.city),
+              region: String(d.region || ''),
+              country: String(d.country || '')
+            });
+          } else {
+            finish(null);
+          }
+        })
+        .catch(function () {
+          clearTimeout(timer);
+          finish(null);
+        });
+    } catch (e) {
+      clearTimeout(timer);
+      finish(null);
+    }
   }
 
   function whenBody(fn) {
