@@ -296,7 +296,7 @@
       </div>
       <div>
         <h1>Shen Xiong 的站点</h1>
-        <div class="sub">云盘、图床、阅读器，一个入口</div>
+        <div class="sub">云盘、图床、阅读器、验证器，一个入口</div>
       </div>
     </div>
     <div class="head-right">
@@ -367,6 +367,19 @@
       </div>
       <span class="sarrow">→</span>
     </a>
+
+    <a class="site" href="https://polytrack114514.github.io/totp/" data-check="https://polytrack114514.github.io/totp/" style="--c:#ef6b8a;--cs:rgba(239,107,138,.13);--cb:rgba(239,107,138,.3)">
+      <span class="sdot"></span>
+      <div class="sicon">
+        <svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6z"/><path d="M9.2 11.8l2 2 3.8-4"/></svg>
+      </div>
+      <div class="sbody">
+        <div class="sname">验证器 <span class="stag">两步验证</span></div>
+        <div class="sdesc">生成 TOTP 动态验证码，密钥只保存在本机，不上传服务器。</div>
+        <div class="surl">polytrack114514.github.io/totp/</div>
+      </div>
+      <span class="sarrow">→</span>
+    </a>
   </div>
 
   <a class="statusbar" href="https://polytrack114514.github.io/storage/status.html">
@@ -391,6 +404,7 @@
           <tr><td>云盘2</td><td>大文件</td><td>分片上传，单文件 100MB 以上到数 GB，失败只需重传失败分片。</td></tr>
           <tr><td>图床</td><td>图片外链</td><td>上传图片后复制直链、Markdown 或 HTML，适合博客、论坛配图。</td></tr>
           <tr><td>阅读器</td><td>在线查看</td><td>读取仓库文件或链接里的 Markdown、代码、PDF、图片和音视频。</td></tr>
+          <tr><td>验证器</td><td>两步验证</td><td>生成 TOTP 动态验证码，密钥只保存在本机浏览器。</td></tr>
           <tr><td>站点状态</td><td>健康检查</td><td>查看各后端、页面可用性和存储用量。</td></tr>
           <tr><td>主页面</td><td>统一入口</td><td>跳转各站点；管理员可在这里设置公告和关闭访问。</td></tr>
         </tbody>
@@ -429,7 +443,7 @@
     <div>创作者：Shen Xiong</div>
     <div>联系作者邮箱：<a href="mailto:polytrack1@outlook.com">polytrack1@outlook.com</a> · 作者B站号：<a href="https://space.bilibili.com/3493133302106318/upload/video" target="_blank" rel="noopener">https://space.bilibili.com/3493133302106318/upload/video</a></div>
     <div>致谢 AI：TRAE CN {DeepSeek-V4.1-Flash}</div>
-    <div class="copy">© 2026 home. · <a href="https://polytrack114514.github.io/storage/">云盘1</a> · <a href="https://polytrack114514.github.io/cloud2/">云盘2</a> · <a href="https://polytrack114514.github.io/img/">图床</a> · <a href="https://polytrack114514.github.io/reader/">阅读器</a></div>
+    <div class="copy">© 2026 home. · <a href="https://polytrack114514.github.io/storage/">云盘1</a> · <a href="https://polytrack114514.github.io/cloud2/">云盘2</a> · <a href="https://polytrack114514.github.io/img/">图床</a> · <a href="https://polytrack114514.github.io/reader/">阅读器</a> · <a href="https://polytrack114514.github.io/totp/">验证器</a></div>
   </footer>
 </div>
 
@@ -501,7 +515,8 @@
     { key: 'storage', name: '云盘1', url: 'https://polytrack114514.github.io/storage/' },
     { key: 'cloud2', name: '云盘2', url: 'https://polytrack114514.github.io/cloud2/' },
     { key: 'img', name: '图床', url: 'https://polytrack114514.github.io/img/' },
-    { key: 'reader', name: '阅读器', url: 'https://polytrack114514.github.io/reader/' }
+    { key: 'reader', name: '阅读器', url: 'https://polytrack114514.github.io/reader/' },
+    { key: 'totp', name: '验证器', url: 'https://polytrack114514.github.io/totp/' }
   ];
   var adminPass = '';
   var adminMask = document.getElementById('adminMask');
@@ -517,6 +532,7 @@
     { key: 'cloud2', name: '云盘2' },
     { key: 'img', name: '图床' },
     { key: 'reader', name: '阅读器' },
+    { key: 'totp', name: '验证器' },
     { key: 'status', name: '状态页' }
   ];
   var statsBody = document.getElementById('statsBody');
