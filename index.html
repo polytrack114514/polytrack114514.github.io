@@ -157,6 +157,30 @@
   .statusbar b { color: var(--text); font-weight: 600; }
   .statusbar .go { margin-left: auto; color: var(--accent); }
 
+  /* 口令获取 */
+  .getpass {
+    display: flex; gap: 12px; align-items: flex-start; margin-top: 14px;
+    background: var(--accent-soft); border: 1px solid var(--accent-soft);
+    border-left: 3px solid var(--accent);
+    border-radius: 12px; padding: 13px 16px;
+  }
+  .getpass svg {
+    width: 18px; height: 18px; stroke: var(--accent); fill: none;
+    stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+    flex: none; margin-top: 1px;
+  }
+  .getpass .gp-title { font-size: 13px; font-weight: 620; margin-bottom: 3px; }
+  .getpass .gp-text { color: var(--muted); font-size: 12.5px; line-height: 1.7; }
+  .getpass a { color: var(--accent); text-decoration: none; }
+  .getpass a:hover { text-decoration: underline; }
+
+  .privacy {
+    margin-top: 22px; text-align: center; color: var(--muted);
+    font-size: 11.5px; line-height: 1.9;
+  }
+  .privacy a { color: var(--accent); text-decoration: none; }
+  .privacy a:hover { text-decoration: underline; }
+
   /* 使用帮助 */
   .help {
     margin-top: 22px; padding: 22px;
@@ -301,6 +325,7 @@
     </div>
     <div class="head-right">
       <a class="chip-link" href="#help">使用帮助</a>
+      <a class="chip-link" href="https://polytrack114514.github.io/about.html">关于</a>
       <button class="chip-link" id="adminBtn" type="button">管理员设置</button>
       <a class="chip-link" href="https://polytrack114514.github.io/storage/status.html"><span class="dot"></span>站点状态</a>
       <button class="btn icon" id="themeBtn" type="button" title="切换主题" aria-label="切换主题">
@@ -323,7 +348,7 @@
       </div>
       <div class="sbody">
         <div class="sname">云盘1 <span class="stag">文件存储</span></div>
-        <div class="sdesc">拖拽上传、文件夹管理、预览与分享，适合日常文件。</div>
+        <div class="sdesc">小文件存储 · 拖拽上传、文件夹管理与回收站</div>
         <div class="surl">polytrack114514.github.io/storage/</div>
       </div>
       <span class="sarrow">→</span>
@@ -336,7 +361,7 @@
       </div>
       <div class="sbody">
         <div class="sname">云盘2 <span class="stag">大文件</span></div>
-        <div class="sdesc">分片上传，单文件支持 100MB 以上，自动分桶。</div>
+        <div class="sdesc">大文件传输 · 分片上传，单文件 100MB 以上</div>
         <div class="surl">polytrack114514.github.io/cloud2/</div>
       </div>
       <span class="sarrow">→</span>
@@ -349,7 +374,7 @@
       </div>
       <div class="sbody">
         <div class="sname">图床 <span class="stag">图片外链</span></div>
-        <div class="sdesc">粘贴即上传，直链、Markdown、HTML 一键复制。</div>
+        <div class="sdesc">图片外链 · 粘贴即传，直链 / Markdown 一键复制</div>
         <div class="surl">polytrack114514.github.io/img/</div>
       </div>
       <span class="sarrow">→</span>
@@ -362,7 +387,7 @@
       </div>
       <div class="sbody">
         <div class="sname">阅读器 <span class="stag">在线阅读</span></div>
-        <div class="sdesc">读取仓库文件或链接，渲染 Markdown、代码、PDF 与图片。</div>
+        <div class="sdesc">在线阅读 · Markdown、代码、PDF 与音视频</div>
         <div class="surl">polytrack114514.github.io/reader/</div>
       </div>
       <span class="sarrow">→</span>
@@ -375,7 +400,7 @@
       </div>
       <div class="sbody">
         <div class="sname">验证器 <span class="stag">两步验证</span></div>
-        <div class="sdesc">生成 TOTP 动态验证码，密钥只保存在本机，不上传服务器。</div>
+        <div class="sdesc">两步验证 · 本地生成 TOTP，密钥不上传</div>
         <div class="surl">polytrack114514.github.io/totp/</div>
       </div>
       <span class="sarrow">→</span>
@@ -387,6 +412,14 @@
     <span><b>站点状态</b> · 查看各站点后端、页面可用性与存储用量</span>
     <span class="go">查看 →</span>
   </a>
+
+  <div class="getpass">
+    <svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8 3 3-3 3-2-2-3 3"/></svg>
+    <div>
+      <div class="gp-title">上传需要口令，如何获取？</div>
+      <div class="gp-text">云盘1、云盘2 和图床上传时需要口令。请通过 <a href="mailto:polytrack1@outlook.com">邮件</a> 或 <a href="https://space.bilibili.com/3493133302106318/upload/video" target="_blank" rel="noopener">B站</a> 联系站点所有者获取，不要在公开页面传播。</div>
+    </div>
+  </div>
 
   <section class="help" id="help">
     <div class="help-head">
@@ -439,11 +472,15 @@
     </div>
   </section>
 
+  <div class="privacy">
+    本站只统计页面加载次数，不记录 IP 或浏览内容；文件保存在 GitHub 公开仓库，知道链接的人可以访问。详见 <a href="https://polytrack114514.github.io/about.html">关于本站</a>。
+  </div>
+
   <footer class="foot">
     <div>创作者：Shen Xiong</div>
     <div>联系作者邮箱：<a href="mailto:polytrack1@outlook.com">polytrack1@outlook.com</a> · 作者B站号：<a href="https://space.bilibili.com/3493133302106318/upload/video" target="_blank" rel="noopener">https://space.bilibili.com/3493133302106318/upload/video</a></div>
     <div>致谢 AI：TRAE CN {DeepSeek-V4.1-Flash}</div>
-    <div class="copy">© 2026 home. · <a href="https://polytrack114514.github.io/storage/">云盘1</a> · <a href="https://polytrack114514.github.io/cloud2/">云盘2</a> · <a href="https://polytrack114514.github.io/img/">图床</a> · <a href="https://polytrack114514.github.io/reader/">阅读器</a> · <a href="https://polytrack114514.github.io/totp/">验证器</a></div>
+    <div class="copy">© 2026 home. · <a href="https://polytrack114514.github.io/storage/">云盘1</a> · <a href="https://polytrack114514.github.io/cloud2/">云盘2</a> · <a href="https://polytrack114514.github.io/img/">图床</a> · <a href="https://polytrack114514.github.io/reader/">阅读器</a> · <a href="https://polytrack114514.github.io/totp/">验证器</a> · <a href="https://polytrack114514.github.io/about.html">关于</a></div>
   </footer>
 </div>
 
