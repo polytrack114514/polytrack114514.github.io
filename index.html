@@ -85,6 +85,8 @@
   .btn.icon { width: 36px; height: 36px; padding: 0; }
   .btn.sm { padding: 5px 11px; font-size: 12px; border-radius: 8px; }
   .btn.ghost { background: transparent; border-color: var(--border); }
+  .btn.danger { color: var(--err); border-color: rgba(240, 98, 107, .35); }
+  .btn.danger:hover { background: rgba(240, 98, 107, .1); border-color: var(--err); }
 
   .chip-link {
     display: inline-flex; align-items: center; gap: 7px;
@@ -546,7 +548,10 @@
       <div class="stats">
         <div class="stats-head">
           <div class="stats-title">访问统计<span class="stats-sub">自己统计 · 不存 IP · 城市为估算</span></div>
-          <button class="btn sm ghost" id="statsRefresh" type="button">刷新</button>
+          <div style="display:flex;gap:6px">
+            <button class="btn sm ghost" id="statsRefresh" type="button">刷新</button>
+            <button class="btn sm danger" id="statsClear" type="button">清除统计</button>
+          </div>
         </div>
         <div class="stats-body" id="statsBody"><div class="stats-empty">加载中…</div></div>
       </div>
@@ -1048,6 +1053,30 @@
     });
   }
 
+  function clearStats() {
+    if (!adminSessionOk()) { authExpired(); return; }
+    if (!confirm('确定清除全部访问统计？此操作不可恢复，只删除访问记录，不影响任何文件。')) return;
+    var btn = document.getElementById('statsClear');
+    btn.disabled = true;
+    btn.textContent = '清除中…';
+    fetch(STATS_API + '/admin/clear', {
+      method: 'DELETE',
+      headers: { 'X-Admin-Token': adminToken }
+    }).then(function (r) {
+      if (r.status === 403) { authExpired(); throw new Error('登录已过期，请重新验证'); }
+      if (r.status === 404) throw new Error('清除接口尚未部署，请先更新访问统计 Worker');
+      if (!r.ok) return r.text().then(function (t) { throw new Error(t || ('HTTP ' + r.status)); });
+      return r.json();
+    }).then(function () {
+      loadStats();
+    }).catch(function (e) {
+      alert('清除失败：' + (e && e.message ? e.message : '接口不可用'));
+    }).then(function () {
+      btn.disabled = false;
+      btn.textContent = '清除统计';
+    });
+  }
+
   document.getElementById('adminBtn').addEventListener('click', openAdmin);
   document.getElementById('adminClose').addEventListener('click', closeAdmin);
   document.getElementById('adminUnlock').addEventListener('click', unlockAdmin);
@@ -1057,6 +1086,7 @@
   document.getElementById('adminSave').addEventListener('click', saveAdminConfig);
   document.getElementById('adminReload').addEventListener('click', loadAdminConfig);
   document.getElementById('statsRefresh').addEventListener('click', loadStats);
+  document.getElementById('statsClear').addEventListener('click', clearStats);
   adminMask.addEventListener('click', function (e) {
     if (e.target === adminMask) closeAdmin();
   });
