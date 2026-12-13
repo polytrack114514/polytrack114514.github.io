@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /
+
+# Personal site. Please do not index.
