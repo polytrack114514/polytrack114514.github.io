@@ -195,7 +195,7 @@
     <ul>
       <li><b>前端</b>：原生 HTML / CSS / JavaScript，无框架，托管在 GitHub Pages。</li>
       <li><b>后端</b>：Cloudflare Pages Functions（Workers），负责口令校验、GitHub API 代理和分片上传。</li>
-      <li><b>存储</b>：GitHub 仓库（云盘1、图床、阅读器）与 GitHub Releases（云盘2 分片，自动分桶扩容）。</li>
+      <li><b>存储</b>：GitHub 仓库（云盘1、图床）与 GitHub Releases（云盘2 分片，自动分桶扩容）。</li>
       <li><b>验证器</b>：纯前端 Web Crypto 实现的 TOTP，密钥不离开浏览器。</li>
       <li><b>访问统计</b>：自建 Cloudflare Worker + Cloudflare Web Analytics。</li>
     </ul>
@@ -215,7 +215,6 @@
           <tr><td>云盘1</td><td>GitHub 公开仓库</td><td>通过 Contents API 读写，适合小文件</td></tr>
           <tr><td>云盘2</td><td>GitHub Releases</td><td>文件切成分片存为 release assets，单桶 995 个后自动新建</td></tr>
           <tr><td>图床</td><td>GitHub 仓库 <code>polytrack114514/img</code></td><td>直链走 Cloudflare 缓存</td></tr>
-          <tr><td>阅读器</td><td>阅读器仓库 + <code>uploads/</code></td><td>由 Cloudflare 代理读取</td></tr>
           <tr><td>验证器</td><td>仅本机 localStorage</td><td>不经过任何服务器</td></tr>
           <tr><td>访问统计</td><td>自建 Worker</td><td>只记录页面加载次数，不记录 IP</td></tr>
         </tbody>
@@ -252,7 +251,6 @@
           <tr><td>云盘1</td><td>整文件 base64 上传，名义上限 100MB，实际 40MB 左右容易因 Worker 内存限制失败，建议 ≤ 20–30MB</td></tr>
           <tr><td>云盘2</td><td>分片上传，单文件可到数 GB；单桶 995 个资产后自动新建存储桶</td></tr>
           <tr><td>图床</td><td>公开图床单张 ≤ 20MB，隐藏图床单张 ≤ 10MB</td></tr>
-          <tr><td>阅读器</td><td>通过页面上传的文件 ≤ 24MB；仓库存量文件不受此限</td></tr>
           <tr><td>验证器</td><td>不做密钥同步或恢复，换设备、换浏览器或清除数据后验证码会丢失</td></tr>
           <tr><td>状态页</td><td>只做即时健康检查，暂无历史可用率曲线</td></tr>
         </tbody>
@@ -276,7 +274,7 @@
       </li>
       <li>
         <div class="date">2026-11-29</div>
-        <div class="desc">云盘1 上传队列（并发、失败重试、速度与剩余时间）；云盘2 自适应分片和实时速度；阅读器行号 / 换行 / 字号；验证器时间偏差提醒。</div>
+        <div class="desc">云盘1 上传队列（并发、失败重试、速度与剩余时间）；云盘2 自适应分片和实时速度；验证器时间偏差提醒。</div>
       </li>
     </ul>
   </section>
