@@ -18,7 +18,6 @@
     { label: '云盘 1', hint: 'storage · 文件浏览与上传', url: 'https://polytrack114514.github.io/storage/' },
     { label: '云盘 2', hint: 'cloud2 · 大文件分片上传', url: 'https://polytrack114514.github.io/cloud2/' },
     { label: '图床', hint: 'img · 图片上传与外链', url: 'https://polytrack114514.github.io/img/' },
-    { label: '阅读器', hint: 'reader · 在线阅读文件', url: 'https://polytrack114514.github.io/reader/' },
     { label: '验证器', hint: 'totp · 动态验证码', url: 'https://polytrack114514.github.io/totp/' },
     { label: '状态页', hint: 'status · 服务可用性', url: 'https://polytrack114514.github.io/storage/status.html' }
   ];
