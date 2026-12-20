@@ -1,0 +1,25 @@
+{
+  "sites": {
+    "storage": {
+      "name": "云盘1",
+      "announcement": "",
+      "closed": false
+    },
+    "cloud2": {
+      "name": "云盘2",
+      "announcement": "",
+      "closed": false
+    },
+    "img": {
+      "name": "图床",
+      "announcement": "",
+      "closed": false
+    },
+    "totp": {
+      "name": "验证器",
+      "announcement": "",
+      "closed": false
+    }
+  },
+  "updated": "2026-12-20T00:00:00.000Z"
+}
